@@ -108,6 +108,9 @@ button,.voltar{font:inherit;font-weight:700;color:#fff;border:1px solid #ffffffa
 @media(min-width:700px){.ag-cell{min-height:7rem;padding:.4rem}.chips{display:flex}.dots{display:none}#agdet{display:none}}
 
 /* ===== Formulário do relatório ===== */
+.form textarea{display:block;width:100%;box-sizing:border-box;margin:0;font:inherit;font-size:1.05rem;padding:.8rem .9rem;border:1px solid #b8c0cc;border-radius:.7rem;resize:vertical}
+.opc{font-weight:400;color:var(--mu)}
+.agradece{margin:.9rem 0 0;padding:.8rem .9rem;border-left:4px solid var(--c);background:#f4f5f7;border-radius:.5rem;font-weight:600}
 .form input[type=text],.form input[type=number]{max-width:none;margin:0;width:100%;font:inherit;font-size:1.05rem;padding:.8rem .9rem;border:1px solid #b8c0cc;border-radius:.7rem}
 .campo{border:0;margin:0 0 1.1rem;min-width:0}
 .campo label,.campo legend{display:block;font-weight:700;margin-bottom:.45rem;padding:0}
