@@ -1,4 +1,3 @@
-
 /* ============ DADOS: edite aqui ============ */
 const AD="A definir";
 /* ---- Relatório de pregação: para onde enviar ----
@@ -8,7 +7,9 @@ const RELATORIO={
  endpoint:'',
  google:{
   url:'https://docs.google.com/forms/d/e/1FAIpQLSfDDgCZvHRVdT2USxdVUcyEeIEzRd3b1OMBIu7WoH7MONSCVA/formResponse',
-  campos:{nome:'entry.2137093128',categoria:'entry.1788954837',participou:'entry.676004239',horas:'entry.921679576',surdos:'entry.550398602',ouvintes:'entry.153841628'}
+  campos:{nome:'entry.2137093128',categoria:'entry.1788954837',participou:'entry.676004239',horas:'entry.921679576',surdos:'entry.550398602',ouvintes:'entry.153841628',
+  /* Novos campos: cole entre as aspas o código entry.XXXXXXXXX de cada pergunta. Vazio = não é enviado ao Google. */
+  atividade:'',abono:'',comentarios:''}
  },
  whatsapp:'5511980575646'
 };
@@ -222,6 +223,9 @@ function relatorioRender(){
  <fieldset class="campo"><legend>Categoria</legend><div class="opcoes">${op('cat','Publicador','Publicador')}${op('cat','Pioneiro auxiliar','Pioneiro auxiliar')}${op('cat','Pioneiro regular','Pioneiro regular')}</div></fieldset>
  <fieldset class="campo"><legend>Você participou do ministério em ${esc(mes)}?</legend><div class="opcoes duas">${op('part','Sim','Sim')}${op('part','Não','Não')}</div></fieldset>
  <div id="rsim" hidden>${num('rhoras','Horas realizadas')}${num('rsurdos','Estudos bíblicos com surdos')}${num('rouvintes','Estudos bíblicos com ouvintes')}</div>
+ <fieldset class="campo"><legend>Você participou de alguma outra atividade?</legend><div class="opcoes">${op('ativ','LCD','LCD')}${op('ativ','BRV','BRV')}${op('ativ','Não participei','Não participei')}</div></fieldset>
+ <div id="rabono" hidden>${num('rabonoh','Horas de abono')}</div>
+ <div class="campo"><label for="rcoment">Comentários e observações <span class="opc">(se tiver)</span></label><textarea id="rcoment" name="coment" rows="3" maxlength="500" placeholder="Escreva aqui, se quiser"></textarea></div>
  <p class="erro" id="rerro" role="alert" hidden></p>
  <button class="enviar" type="submit">Enviar relatório</button></div></div></form><div id="rok"></div>`;
 }
@@ -230,28 +234,34 @@ function relatorioInit(){
  const g=n=>(f.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
  try{const n=localStorage.getItem('rel_nome'),c=localStorage.getItem('rel_cat');if(n)$('rnome').value=n;if(c){const i=f.querySelector(`input[name=cat][value="${c}"]`);if(i)i.checked=true}}catch(e){}
  f.querySelectorAll('input[name=part]').forEach(i=>i.onchange=()=>{$('rsim').hidden=g('part')!=='Sim'});
+ f.querySelectorAll('input[name=ativ]').forEach(i=>i.onchange=()=>{const a=g('ativ');$('rabono').hidden=!(a==='LCD'||a==='BRV')});
  f.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.st);i.value=Math.max(0,(+i.value||0)+ +b.dataset.d)});
  const erro=t=>{const e=$('rerro');e.textContent=t;e.hidden=!t};
  f.onsubmit=async ev=>{
   ev.preventDefault();
-  const nome=$('rnome').value.trim().replace(/\s+/g,' '),cat=g('cat'),part=g('part');
+  const nome=$('rnome').value.trim().replace(/\s+/g,' '),cat=g('cat'),part=g('part'),ativ=g('ativ');
   const n=id=>Math.max(0,Math.floor(+$(id).value||0));
   const horas=part==='Sim'?n('rhoras'):0,surdos=part==='Sim'?n('rsurdos'):0,ouvintes=part==='Sim'?n('rouvintes'):0;
+  const comAbono=ativ==='LCD'||ativ==='BRV',abono=comAbono?n('rabonoh'):0,coment=$('rcoment').value.trim();
   if(nome.split(' ').length<2){erro('Digite seu nome completo (nome e sobrenome).');$('rnome').focus();return}
   if(!cat){erro('Escolha sua categoria.');return}
   if(!part){erro('Responda se participou do ministério neste mês.');return}
+  if(!ativ){erro('Responda se participou de alguma outra atividade.');return}
   if(part==='Sim'&&cat!=='Publicador'&&horas<1){erro('Pioneiros precisam informar as horas realizadas.');$('rhoras').focus();return}
   erro('');
   try{localStorage.setItem('rel_nome',nome);localStorage.setItem('rel_cat',cat)}catch(e){}
   const mes=relatorioMes();
   const linhas=['RELATÓRIO DE PREGAÇÃO — '+mes,'Nome: '+nome,'Categoria: '+cat,'Participou do ministério: '+part];
   if(part==='Sim')linhas.push('Horas: '+horas,'Estudos bíblicos com surdos: '+surdos,'Estudos bíblicos com ouvintes: '+ouvintes);
+  linhas.push('Outra atividade: '+ativ);
+  if(comAbono)linhas.push('Horas de abono: '+abono);
+  if(coment)linhas.push('Comentários: '+coment);
   const texto=linhas.join('\n');
-  const pronto=(titulo,msg,zap)=>{
+  const pronto=(titulo,msg,zap,agradecer)=>{
    f.hidden=true;
-   $('rok').innerHTML=`<div class="bloco"><h3>${esc(titulo)}</h3><div class="txt"><p>${esc(msg)}</p><pre class="resumo">${esc(texto)}</pre><div class="acoes">${zap?`<a class="enviar" id="rzap" href="https://wa.me/${RELATORIO.whatsapp}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Abrir o WhatsApp e enviar</a>`:''}<button type="button" class="sec" id="rcopia">Copiar relatório</button><button type="button" class="sec" id="rnovo">Preencher outro</button></div></div></div>`;
+   $('rok').innerHTML=`<div class="bloco"><h3>${esc(titulo)}</h3><div class="txt"><p>${esc(msg)}</p><pre class="resumo">${esc(texto)}</pre>${agradecer?'<p class="agradece">Muito obrigado pelo seu trabalho em se empenhar pelas atividades espirituais. Que Jeová abençoe seus esforços em servi-lo lealmente!</p>':''}<div class="acoes">${zap?`<a class="enviar" id="rzap" href="https://wa.me/${RELATORIO.whatsapp}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Abrir o WhatsApp e enviar</a>`:''}<button type="button" class="sec" id="rcopia">Copiar relatório</button><button type="button" class="sec" id="rnovo">Preencher outro</button></div></div></div>`;
    $('rcopia').onclick=async()=>{try{await navigator.clipboard.writeText(texto);$('rcopia').textContent='Copiado ✓'}catch(e){const r=document.createRange();r.selectNodeContents(document.querySelector('.resumo'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$('rcopia').textContent='Texto selecionado: copie manualmente'}};
-   $('rnovo').onclick=()=>{$('rok').innerHTML='';f.hidden=false;const eb=f.querySelector('.enviar');eb.disabled=false;eb.textContent='Enviar relatório';f.reset();$('rsim').hidden=true;try{$('rnome').value=localStorage.getItem('rel_nome')||''}catch(e){}};
+   $('rnovo').onclick=()=>{$('rok').innerHTML='';f.hidden=false;const eb=f.querySelector('.enviar');eb.disabled=false;eb.textContent='Enviar relatório';f.reset();$('rsim').hidden=true;$('rabono').hidden=true;try{$('rnome').value=localStorage.getItem('rel_nome')||''}catch(e){}};
    scrollTo(0,0);
   };
   if(RELATORIO.google&&RELATORIO.google.url){
@@ -260,9 +270,12 @@ function relatorioInit(){
    fd.append(c.nome,nome);
    fd.append(c.categoria,{'Publicador':'Publicador','Pioneiro auxiliar':'Pioneiro Auxiliar','Pioneiro regular':'Pioneiro Regular'}[cat]||cat);
    fd.append(c.participou,part);fd.append(c.horas,String(horas));fd.append(c.surdos,String(surdos));fd.append(c.ouvintes,String(ouvintes));
+   if(c.atividade)fd.append(c.atividade,ativ);
+   if(c.abono&&comAbono)fd.append(c.abono,String(abono));
+   if(c.comentarios&&coment)fd.append(c.comentarios,coment);
    try{
     await fetch(RELATORIO.google.url,{method:'POST',mode:'no-cors',body:fd});
-    pronto('Relatório enviado!','Recebemos o seu relatório. Obrigado! Confira o resumo abaixo.',false);
+    pronto('Relatório enviado!','Recebemos o seu relatório. Obrigado! Confira o resumo abaixo.',false,true);
    }catch(e){
     bt.disabled=false;bt.textContent='Enviar relatório';
     pronto('Não foi possível enviar direto','O envio automático não funcionou agora. Use o botão abaixo para mandar o relatório pelo WhatsApp.',true);
@@ -270,9 +283,9 @@ function relatorioInit(){
   }else if(RELATORIO.endpoint){
    const bt=f.querySelector('.enviar');bt.disabled=true;bt.textContent='Enviando…';
    try{
-    const r=await fetch(RELATORIO.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({nome,categoria:cat,mes,participou:part,horas,estudos_surdos:surdos,estudos_ouvintes:ouvintes,mensagem:texto,_subject:'Relatório de pregação - '+nome})});
+    const r=await fetch(RELATORIO.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({nome,categoria:cat,mes,participou:part,horas,estudos_surdos:surdos,estudos_ouvintes:ouvintes,atividade:ativ,horas_abono:abono,comentarios:coment,mensagem:texto,_subject:'Relatório de pregação - '+nome})});
     if(!r.ok)throw new Error(r.status);
-    pronto('Relatório enviado!','Recebemos o seu relatório. Obrigado! Confira o resumo abaixo.',false);
+    pronto('Relatório enviado!','Recebemos o seu relatório. Obrigado! Confira o resumo abaixo.',false,true);
    }catch(e){bt.disabled=false;bt.textContent='Enviar relatório';erro('Não foi possível enviar agora. Verifique a internet e tente de novo.')}
   }else{
    pronto('Relatório pronto!','Falta só enviar: toque no botão abaixo para abrir o WhatsApp com o relatório já escrito e depois toque em enviar lá.',true);
@@ -366,5 +379,5 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!
  const marca=()=>{const k=location.hash.replace('#','');mn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k||(!PAGES[k]&&a.classList.contains('mn-home'))))};
  addEventListener('hashchange',()=>{marca();const b=mn.querySelector('a.on')?.closest('.mn-sec')?.querySelector('.mn-toggle');if(b&&b.getAttribute('aria-expanded')!=='true')expandir(b);else if(!b)expandir(null)});marca();const inicial=mn.querySelector('a.on')?.closest('.mn-sec')?.querySelector('.mn-toggle');if(inicial)expandir(inicial);
 })();
-addEventListener('hashchange',rota);rota();
+addEventListener('hashchange',rota);rota();addEventListener('hashchange',rota);rota();
 
