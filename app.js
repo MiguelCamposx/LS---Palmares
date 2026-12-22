@@ -8,8 +8,8 @@ const RELATORIO={
  google:{
   url:'https://docs.google.com/forms/d/e/1FAIpQLSfDDgCZvHRVdT2USxdVUcyEeIEzRd3b1OMBIu7WoH7MONSCVA/formResponse',
   campos:{nome:'entry.2137093128',categoria:'entry.1788954837',participou:'entry.676004239',horas:'entry.921679576',surdos:'entry.550398602',ouvintes:'entry.153841628',
-  /* Novos campos: cole entre as aspas o código entry.XXXXXXXXX de cada pergunta. Vazio = não é enviado ao Google. */
-  atividade:'',abono:'',comentarios:''}
+  /* Novos campos: outra atividade, horas de abono e comentários. */
+  atividade:'entry.1078810051',abono:'entry.1373049291',comentarios:'entry.1931769304'}
  },
  whatsapp:'5511980575646'
 };
@@ -179,8 +179,62 @@ congresso:{t:"Congresso 2027",c:"laranja",img:"congresso",blocos:[
  "Nossos congressos anuais nos dão uma excelente oportunidade de ser ensinados por Jeová e ter a ótima companhia dos nossos irmãos. (Deut. 16:15) Jeová com certeza vai abençoar todo o seu esforço para estar presente!"]}]},
 assembleias:{t:"Assembleias 2026–2027",c:"laranja",img:"assembleias",render:()=>bloco({tipo:'paras',h:'Aviso sobre as próximas assembleias de circuito',v:['Sua congregação foi designada para assistir às assembleias de circuito alistadas abaixo.']})+tabsPage('assembleias',ASS.map(a=>({top:'Assembleia',label:a[1],ref:a[0],html:bloco({tipo:'lista',h:'Assembleia de circuito · '+a[1],v:[['Data',a[1]],['Local','Salão de Assembleias de Mairiporã, SP (A)'],['Com representante de Betel',a[2]]]})})))},
 visita:{t:"Semana da Visita do Superintendente",c:"laranja",img:"visita",blocos:[{tipo:"tabela",h:"Programação da semana",cols:["Dia","Atividade","Horário"],v:[["Segunda",AD,AD],["Terça",AD,AD],["Quarta",AD,AD],["Quinta",AD,AD],["Sábado",AD,AD],["Domingo",AD,AD]]}]},
-tpl:{t:"TPL (Testemunho Público Local)",c:"verde",img:"tpl",blocos:[{tipo:"tabela",h:"Escala",cols:["Dia","Horário","Local","Responsável"],v:[["Segunda",AD,AD,AD],["Quarta",AD,AD,AD],["Sábado",AD,AD,AD]]}]}
+tpl:{t:"TPL (Testemunho Público Local)",c:"verde",img:"tpl",sub:"Escala de janeiro de 2027",semMes:1,render:()=>tplRender()}
 };
+/* ---- TPL: escala de janeiro de 2027 (local: Estação Vila Natal) ---- */
+const TPL_LOCAL='Estação Vila Natal';
+const TPL_DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const TPL_ESCALA=[{"ini":"2026-12-27","fim":"2027-01-02","dias":[["2027-01-01",[["09h – 11h","Sueli e Cristina"],["13h – 15h","Michele e Izabelly"],["17h – 19h","Rafael e Karynee"]]],["2027-01-02",[["07h – 09h","Kaio e Thiago"]]]]},{"ini":"2027-01-03","fim":"2027-01-09","dias":[["2027-01-03",[["07h – 09h","Anthony e Gabriel"],["11h – 13h","Miguel e Gabriel"]]],["2027-01-05",[["07h – 09h","Ana Campos e Izabelly"],["19h – 21h","Anthony, Miguel e Gabriel"]]],["2027-01-06",[["07h – 09h","Larissa e Sueli"]]],["2027-01-07",[["09h – 11h","Hellen e Liriel"],["11h – 13h","Izabel Magalhães e Izabelly"]]],["2027-01-08",[["09h – 11h","Sueli e Cristina"],["13h – 15h","Michele e Izabelly"],["17h – 19h","Rafael e Karynee"]]],["2027-01-09",[["07h – 09h","Gabriel e Vitor"]]]]},{"ini":"2027-01-10","fim":"2027-01-16","dias":[["2027-01-10",[["07h – 09h","Karol e Ana Campos"]]],["2027-01-12",[["07h – 09h","Ana Campos e Izabelly"],["19h – 21h","Anthony, Miguel e Gabriel"]]],["2027-01-13",[["07h – 09h","Larissa e Sueli"]]],["2027-01-14",[["07h – 09h","Izabel Magalhães e Ana Campos"],["09h – 11h","Hellen e Liriel"]]],["2027-01-15",[["09h – 11h","Sueli e Cristina"],["13h – 15h","Michele e Izabelly"],["17h – 19h","Rafael e Karynee"]]],["2027-01-16",[["07h – 09h","Gabriel e Vitor"]]]]},{"ini":"2027-01-17","fim":"2027-01-23","dias":[["2027-01-19",[["07h – 09h","Ana Campos e Izabelly"],["19h – 21h","Julia e Emily"]]],["2027-01-20",[["07h – 09h","Larissa e Sueli"]]],["2027-01-21",[["07h – 09h","Izabel Magalhães e Ana Campos"],["09h – 11h","Hellen e Liriel"]]],["2027-01-22",[["09h – 11h","Sueli e Cristina"],["13h – 15h","Michele e Izabelly"],["17h – 19h","Rafael e Karynee"]]],["2027-01-23",[["07h – 09h","Thiago e Anthony"]]]]},{"ini":"2027-01-24","fim":"2027-01-30","dias":[["2027-01-24",[["07h – 09h","Vitor e Kaio"]]],["2027-01-26",[["07h – 09h","Ana Campos e Izabelly"],["19h – 21h","Julia e Emily"]]],["2027-01-27",[["07h – 09h","Larissa e Sueli"]]],["2027-01-28",[["07h – 09h","Izabel Magalhães e Ana Campos"],["09h – 11h","Hellen e Liriel"]]]]}];
+function tplRender(){
+ const dm=iso=>{const [y,m,d]=iso.split('-');return (+d)+' de '+MESES[+m-1]};
+ const curto=iso=>{const [y,m,d]=iso.split('-');return (+d)+' '+MESES[+m-1].slice(0,3)};
+ window.__jaMarcou=0;
+ const local=`<div class="bloco"><h3>Local</h3><p class="txt"><b>${esc(TPL_LOCAL)}</b>${mapaLink(TPL_LOCAL)}</p></div>`;
+ const itens=TPL_ESCALA.map((w,i)=>({top:'Semana '+(i+1),label:curto(w.ini)+' – '+curto(w.fim),ref:w.fim,
+  html:w.dias.map(([iso,sl])=>{const [y,m,d]=iso.split('-');return bloco({tipo:'lista',h:TPL_DIAS[new Date(+y,+m-1,+d).getDay()]+' · '+dm(iso),dest:iso,v:sl})}).join('')}));
+ return local+tplCarrinho()+tabsPage('tpl',itens);
+}
+/* ---- Carrinho: formulário de disponibilidade (Google Forms "Disponibilidade carrinho") ---- */
+const CARRINHO={
+ url:'https://docs.google.com/forms/d/e/1FAIpQLSf1BOmyxDO4rX6vXDulJ6s-YrpgViYgrf7ygdiUnaV_mqScyA/formResponse',
+ campos:{nome:'entry.401020772',dias:'entry.1523856729',horario:'entry.1769556246'},
+ responsavel:'Gabriel Martins'
+};
+const CARRINHO_DIAS=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+let CARRINHO_ABERTO=false;
+function tplCarrinho(){
+ const dias=CARRINHO_DIAS.map(d=>`<label class="op"><input type="checkbox" name="cdia" value="${d}"><span>${d}</span></label>`).join('');
+ return `<button type="button" class="enviar car-btn" id="carbtn" aria-expanded="${CARRINHO_ABERTO}" aria-controls="carbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.7l2.3 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 1.9-1.4L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span>Quero participar do carrinho</span></button>
+ <div id="carbox"${CARRINHO_ABERTO?'':' hidden'}><form id="carform" class="form" novalidate><div class="bloco"><h3>Disponibilidade para o carrinho</h3><div class="txt">
+ <div class="campo"><label for="cnome">Nome completo</label><input id="cnome" name="nome" type="text" autocomplete="name" placeholder="Digite seu nome completo"></div>
+ <fieldset class="campo"><legend>Dia da semana que gostaria de participar?</legend><div class="opcoes">${dias}</div></fieldset>
+ <div class="campo"><label for="chorario">Horário disponível em cada dia que escolheu.</label><textarea id="chorario" name="horario" rows="3" maxlength="500" placeholder="Exemplo: Segunda-feira das 09h às 11h"></textarea></div>
+ <p class="erro" id="cerro" role="alert" hidden></p>
+ <button class="enviar" type="submit">Enviar disponibilidade</button></div></div></form><div id="cok"></div></div>`;
+}
+function tplInit(){
+ const btn=$('carbtn'),box=$('carbox'),f=$('carform');if(!btn||!f)return;
+ btn.onclick=()=>{CARRINHO_ABERTO=box.hidden;box.hidden=!CARRINHO_ABERTO;btn.setAttribute('aria-expanded',CARRINHO_ABERTO);if(CARRINHO_ABERTO)box.scrollIntoView({behavior:'smooth',block:'start'})};
+ try{const n=localStorage.getItem('rel_nome');if(n)$('cnome').value=n}catch(e){}
+ const erro=t=>{const e=$('cerro');e.textContent=t;e.hidden=!t};
+ f.onsubmit=async ev=>{
+  ev.preventDefault();
+  const nome=$('cnome').value.trim().replace(/\s+/g,' '),dias=[...f.querySelectorAll('input[name=cdia]:checked')].map(i=>i.value),horario=$('chorario').value.trim();
+  if(nome.split(' ').length<2){erro('Digite seu nome completo (nome e sobrenome).');$('cnome').focus();return}
+  if(!dias.length){erro('Escolha pelo menos um dia da semana.');return}
+  if(!horario){erro('Informe o horário disponível em cada dia que escolheu.');$('chorario').focus();return}
+  erro('');
+  const bt=f.querySelector('.enviar');bt.disabled=true;bt.textContent='Enviando…';
+  const c=CARRINHO.campos,fd=new URLSearchParams();
+  fd.append(c.nome,nome);dias.forEach(d=>fd.append(c.dias,d));fd.append(c.horario,horario);
+  try{
+   await fetch(CARRINHO.url,{method:'POST',mode:'no-cors',body:fd});
+   f.hidden=true;
+   $('cok').innerHTML=`<div class="bloco"><h3>Disponibilidade enviada!</h3><div class="txt"><p>Sua solicitação será encaminhada ao responsável pelos carrinhos, <b>${esc(CARRINHO.responsavel)}</b>, que em breve dará um retorno.</p><pre class="resumo">${esc('Nome: '+nome+'\nDias: '+dias.join(', ')+'\nHorários: '+horario)}</pre></div></div>`;
+   $('cok').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){bt.disabled=false;bt.textContent='Enviar disponibilidade';erro('Não foi possível enviar agora. Verifique a internet e tente de novo.')}
+ };
+}
 const SECOES=[["Reuniões","azul",["anuncios","sabado","mwb","limpeza","video"]],["Pregação","verde",["programa","grupos","relatorio","territorios","tpl"]],["Eventos","laranja",["congresso","assembleias","visita"]],["Congregação","roxo",["hospitalidade","contas"]]];
 /* ============ FIM DOS DADOS ============ */
 const $=id=>document.getElementById(id);
@@ -354,13 +408,14 @@ function pagina(k){
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{SEL[k]=+b.dataset.i;pagina(k)});
  {const tb=document.querySelector('.tabs'),sl=document.querySelector('.tabs button[aria-pressed=true]');if(tb&&sl)tb.scrollLeft=sl.offsetLeft-(tb.clientWidth-sl.offsetWidth)/2}
  if(k==='relatorio')relatorioInit();
+ if(k==='tpl')tplInit();
  if(k==='programa'){agDetalhe();document.querySelectorAll('.ag-cell[data-d]').forEach(b=>b.onclick=()=>{agSel=+b.dataset.d;document.querySelectorAll('.ag-cell[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));agDetalhe()})}
 }
 function rota(){
  const k=location.hash.replace('#','');const p=PAGES[k];
  const hd=$('hd');hd.style.backgroundImage=`url(${IMGG[p?p.img:'hero']})`;
  $('vb').hidden=!p;
- if(p){$('t1').textContent=p.t;$('t2').textContent=(p.sub?p.sub+' · ':'')+mes;$('app').className='wrap';pagina(k)}
+ if(p){$('t1').textContent=p.t;$('t2').textContent=p.semMes?p.sub:(p.sub?p.sub+' · ':'')+mes;$('app').className='wrap';pagina(k)}
  else{$('t1').innerHTML='QUADRO DE ANÚNCIOS<br>LS PALMARES';$('t2').textContent=mes;$('app').className='wrap';home()}
  scrollTo(0,0);
 }
@@ -379,5 +434,4 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!
  const marca=()=>{const k=location.hash.replace('#','');mn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k||(!PAGES[k]&&a.classList.contains('mn-home'))))};
  addEventListener('hashchange',()=>{marca();const b=mn.querySelector('a.on')?.closest('.mn-sec')?.querySelector('.mn-toggle');if(b&&b.getAttribute('aria-expanded')!=='true')expandir(b);else if(!b)expandir(null)});marca();const inicial=mn.querySelector('a.on')?.closest('.mn-sec')?.querySelector('.mn-toggle');if(inicial)expandir(inicial);
 })();
-addEventListener('hashchange',rota);rota();addEventListener('hashchange',rota);rota();
-
+addEventListener('hashchange',rota);rota();
