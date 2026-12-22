@@ -437,3 +437,4 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!
 })();
 addEventListener('hashchange',rota);rota();
 
+
